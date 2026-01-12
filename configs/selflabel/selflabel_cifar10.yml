@@ -1,0 +1,91 @@
+# setup
+setup: selflabel
+
+# ema
+use_ema: True
+ema_alpha: 0.999
+
+
+# Threshold
+confidence_threshold: 0.99
+threshold_schedule:
+  enabled: true
+  warmup_epochs: 10
+  start: 0.0
+  end: 0.7
+  mode: linear
+
+
+# Criterion
+criterion: confidence-cross-entropy
+criterion_kwargs:
+   apply_class_balancing: True
+   pseudo_label_type: soft
+
+# Model
+backbone: resnet18
+num_heads: 1
+
+# Dataset
+train_db_name: cifar-10
+val_db_name: cifar-10
+num_classes: 10
+
+# Transformations
+augmentation_strategy: ours 
+augmentation_kwargs:
+   crop_size: 32
+   normalize:
+      mean: [0.4914, 0.4822, 0.4465]
+      std: [0.2023, 0.1994, 0.2010]
+   num_strong_augs: 4
+   cutout_kwargs:
+     n_holes: 1
+     length: 16
+     random: True
+
+transformation_kwargs:
+   crop_size: 32
+   normalize:
+      mean: [0.4914, 0.4822, 0.4465]
+      std: [0.2023, 0.1994, 0.2010]
+
+# Hyperparameters
+epochs: 20
+optimizer: adam
+optimizer_kwargs:
+   lr: 0.0001
+   weight_decay: 0.0001
+batch_size: 1000
+num_workers: 8
+
+# Scheduler
+scheduler: constant
+
+# Refinement warmup
+refinement_warmup:
+  enabled: true
+  epochs: 1
+  disable_keep_ratio: true
+  disable_class_balancing: true
+
+head_type: fcm
+head_kwargs:
+  m: 2.0
+  eps: 1.0e-8
+  normalize: true
+
+selflabel_init: pretext
+pretext_model: outputs/cifar-10/scan/scan_cifar-10.pth.tar
+
+
+# Keep-ratio schedule (top-p)
+keep_ratio_schedule:
+  enabled: true
+  start_epoch: 1
+  mid_epoch: 1
+  start_ratio: 0.7
+  end_ratio: 0.7
+
+scan_model: E:/Zdownload/Unsupervised-Classification-master/outputs/cifar-10/scan/scan_cifar-10.pth.tar
+scan_checkpoint: E:/Zdownload/Unsupervised-Classification-master/outputs/cifar-10/scan/scan_cifar-10.pth.tar
